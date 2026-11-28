@@ -225,15 +225,6 @@ export default function LingoLearn({ onLogout }: DashboardProps = {}) {
 
   useDashboardEvents(showNotification);
 
-  const slugify = (text: string): string => {
-    return text
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '');
-  };
-
   const checkForPrize = (newCandyCount: number) => {
     const availablePrize = prizeThresholds.find((prize) => newCandyCount >= prize.candies && candies < prize.candies);
     if (availablePrize) {
@@ -477,12 +468,11 @@ export default function LingoLearn({ onLogout }: DashboardProps = {}) {
     }
   };
 
-  const openMission = async (missionTitle: string) => {
+  const openMission = async (missionKey: string) => {
     try {
-      const missionKey = slugify(missionTitle);
       const params = new URLSearchParams();
       if (userId) params.append('user_id', userId);
-      const url = `${API_BASE_URL}/missions/${missionKey}/link/${params.toString() ? `?${params.toString()}` : ''}`;
+      const url = `${API_BASE_URL}/missions/${encodeURIComponent(missionKey)}/link/${params.toString() ? `?${params.toString()}` : ''}`;
       const res = await fetch(url);
       if (res.status === 204) {
         showNotification('info', 'Misión no disponible', 'Esta misión no tiene un enlace vigente.');
