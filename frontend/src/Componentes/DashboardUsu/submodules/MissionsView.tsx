@@ -12,7 +12,7 @@ interface Mission {
 interface MissionsViewProps {
   missions: Mission[];
   isLoading: boolean;
-  onOpenMission: (title: string) => void;
+  onOpenMission: (missionKey: string) => void;
 }
 
 export default function MissionsView({ missions, isLoading, onOpenMission }: MissionsViewProps) {
@@ -40,7 +40,7 @@ export default function MissionsView({ missions, isLoading, onOpenMission }: Mis
                     <span>⭐ +{mission.xp ?? 30} XP</span>
                   </div>
                 </div>
-                <button className="btn-action" onClick={() => onOpenMission(mission.title)}>
+                <button className="btn-action" onClick={() => onOpenMission(mission.mission_key)}>
                   Jugar ahora
                 </button>
               </div>
