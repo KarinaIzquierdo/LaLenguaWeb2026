@@ -560,6 +560,8 @@ class Venta(models.Model):
     """
     ESTADO_CHOICES = [
         ('pendiente', 'Pendiente'),
+        ('parcial', 'Parcial (con abonos)'),
+        ('mora', 'En mora'),
         ('pagado', 'Pagado'),
         ('cancelado', 'Cancelado'),
         ('reembolsado', 'Reembolsado'),
@@ -594,6 +596,10 @@ class Venta(models.Model):
     # Información adicional
     notas = models.TextField(blank=True, null=True)
     vendido_por = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='ventas_realizadas')
+
+    # Control de abonos y plazos de pago
+    fecha_limite_pago = models.DateField(null=True, blank=True, help_text="Fecha límite del próximo pago/abono pactada con el estudiante")
+    recordatorio_limite_enviado = models.DateField(null=True, blank=True, help_text="Fecha límite para la que ya se enviaron las notificaciones de vencimiento")
     
     # Fechas
     fecha_venta = models.DateTimeField(auto_now_add=True)
@@ -619,6 +625,40 @@ class Venta(models.Model):
             return (self.fecha_fin_plan - timezone.localdate()).days
         return None
 
+    @property
+    def monto_abonado(self):
+        """Total abonado a esta venta (suma de sus abonos)"""
+        total = self.abonos.aggregate(total=models.Sum('monto'))['total']
+        return total or 0
+
+    @property
+    def saldo_pendiente(self):
+        """Saldo que falta por pagar de la venta"""
+        return max(self.precio_total - self.monto_abonado, 0)
+
+
+class Abono(models.Model):
+    """
+    Pago parcial (abono) registrado sobre una venta.
+    La suscripción del estudiante se activa desde el primer abono.
+    """
+    venta = models.ForeignKey(Venta, on_delete=models.CASCADE, related_name='abonos')
+    monto = models.DecimalField(max_digits=10, decimal_places=2)
+    metodo_pago = models.CharField(max_length=20, choices=Venta.METODO_PAGO_CHOICES, default='efectivo')
+    referencia_pago = models.CharField(max_length=100, blank=True, null=True)
+    notas = models.TextField(blank=True, null=True)
+    registrado_por = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='abonos_registrados')
+    fecha = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-fecha']
+        verbose_name = 'Abono'
+        verbose_name_plural = 'Abonos'
+
+    def __str__(self):
+        return f"Abono ${self.monto} - Venta #{self.venta_id}"
+
 
 class Suscripcion(models.Model):
     """
@@ -630,6 +670,7 @@ class Suscripcion(models.Model):
         ('por_vencer', 'Por Vencer'),
         ('vencida', 'Vencida'),
         ('cancelada', 'Cancelada'),
+        ('suspendida', 'Suspendida por mora'),
     ]
     
     # Relación con venta y usuario

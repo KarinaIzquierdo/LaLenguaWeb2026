@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { financialService, type Venta, type EstadisticasFinancieras } from '../../services/financialService';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import AbonoModal from './AbonoModal';
 import './RegistroVentas.css';
 
 const ITEMS_PER_PAGE = 20;
 const RegistroVentas: React.FC = () => {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [estadisticas, setEstadisticas] = useState<EstadisticasFinancieras | null>(null);
+  const [ventaAbono, setVentaAbono] = useState<Venta | null>(null);
   const [filtros, setFiltros] = useState({
     estado: 'todos',
     metodo_pago: 'todos',
@@ -140,6 +142,8 @@ const RegistroVentas: React.FC = () => {
   const getEstadoBadge = (estado: string) => {
     const badges = {
       'pendiente': { class: 'warning', text: 'Pendiente' },
+      'parcial': { class: 'info', text: 'Parcial' },
+      'mora': { class: 'danger', text: 'En mora' },
       'pagado': { class: 'success', text: 'Pagado' },
       'cancelado': { class: 'danger', text: 'Cancelado' },
       'reembolsado': { class: 'info', text: 'Reembolsado' }
@@ -237,6 +241,20 @@ const RegistroVentas: React.FC = () => {
                 <p>Ventas Pendientes</p>
               </div>
             </div>
+            <div className="stat-card">
+              <div className="stat-icon">💵</div>
+              <div className="stat-content">
+                <h3>{formatearPrecio(estadisticas.cartera_pendiente ?? 0)}</h3>
+                <p>Cartera Pendiente</p>
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">🚨</div>
+              <div className="stat-content">
+                <h3>{formatearPrecio(estadisticas.cartera_mora ?? 0)}</h3>
+                <p>Cartera en Mora ({estadisticas.ventas_mora ?? 0})</p>
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -252,6 +270,8 @@ const RegistroVentas: React.FC = () => {
             >
               <option value="todos">Todos los estados</option>
               <option value="pendiente">Pendiente</option>
+              <option value="parcial">Parcial</option>
+              <option value="mora">En mora</option>
               <option value="pagado">Pagado</option>
               <option value="cancelado">Cancelado</option>
               <option value="reembolsado">Reembolsado</option>
@@ -319,10 +339,12 @@ const RegistroVentas: React.FC = () => {
                   <th>Plan</th>
                   <th>Especialización</th>
                   <th>Total</th>
+                  <th>Abonado / Saldo</th>
                   <th>Método Pago</th>
                   <th>Estado</th>
                   <th>Fecha Venta</th>
                   <th>Vendido Por</th>
+                  <th>Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -357,11 +379,24 @@ const RegistroVentas: React.FC = () => {
                       </div>
                     </td>
                     <td>
+                      <div className="precio-info">
+                        <div className="abonado">💵 {formatearPrecio(venta.monto_abonado ?? 0)}</div>
+                        <div className={venta.saldo_pendiente > 0 ? 'descuento' : 'total'}>
+                          Saldo: {formatearPrecio(venta.saldo_pendiente ?? 0)}
+                        </div>
+                      </div>
+                    </td>
+                    <td>
                       <div className="metodo-pago">
                         {venta.metodo_pago.replace('_', ' ')}
                       </div>
                     </td>
-                    <td>{getEstadoBadge(venta.estado)}</td>
+                    <td>
+                      {getEstadoBadge(venta.estado)}
+                      {venta.fecha_limite_pago && venta.saldo_pendiente > 0 && (
+                        <div className="fecha-pago">Límite: {venta.fecha_limite_pago}</div>
+                      )}
+                    </td>
                     <td>
                       <div className="fecha-info">
                         <div className="fecha">{formatearFecha(venta.fecha_venta)}</div>
@@ -376,6 +411,17 @@ const RegistroVentas: React.FC = () => {
                       ) : (
                         <span className="no-vendedor">Sistema</span>
                       )}
+                    </td>
+                    <td>
+                      <button
+                        className="btn-generar-pdf"
+                        style={{ padding: '6px 10px', fontSize: '13px' }}
+                        onClick={() => setVentaAbono(venta)}
+                        disabled={venta.saldo_pendiente <= 0 || ['cancelado', 'reembolsado'].includes(venta.estado)}
+                        title={venta.saldo_pendiente > 0 ? 'Registrar abono / ver historial' : 'Venta sin saldo pendiente'}
+                      >
+                        💵 Abono
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -415,6 +461,18 @@ const RegistroVentas: React.FC = () => {
           </div>
         )}
       </section>
+
+      {ventaAbono && (
+        <AbonoModal
+          venta={ventaAbono}
+          onClose={() => setVentaAbono(null)}
+          onVentaActualizada={(ventaActualizada) => {
+            setVentas((prev) => prev.map((v) => (v.id === ventaActualizada.id ? ventaActualizada : v)));
+            setVentaAbono(ventaActualizada);
+            financialService.getEstadisticasFinancieras().then(setEstadisticas).catch(console.error);
+          }}
+        />
+      )}
     </div>
   );
 };

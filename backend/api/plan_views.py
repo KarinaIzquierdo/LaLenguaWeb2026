@@ -3,7 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from .models import Plan, Venta, CustomUser, Especializacion
+from .models import Plan, Venta, Abono, CustomUser, Especializacion
 from .serializers import PlanSerializer, VentaSerializer
 
 @api_view(['GET'])
@@ -223,7 +223,23 @@ def estadisticas_financieras_view(request):
         # Ingresos del mes actual
         inicio_mes = timezone.localtime().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         ingresos_mes = ventas_pagadas.filter(fecha_venta__gte=inicio_mes).aggregate(total=Sum('precio_total'))['total'] or 0
-        
+
+        # Ingresos por abonos (pagos parciales registrados)
+        ingresos_abonos_total = Abono.objects.aggregate(total=Sum('monto'))['total'] or 0
+        ingresos_abonos_mes = Abono.objects.filter(fecha__gte=inicio_mes).aggregate(total=Sum('monto'))['total'] or 0
+
+        # Cartera: saldo por cobrar de ventas activas (pendiente/parcial) y en mora
+        cartera_pendiente = 0
+        cartera_mora = 0
+        for v in Venta.objects.filter(estado__in=['pendiente', 'parcial', 'mora']).annotate(abonado=Sum('abonos__monto')):
+            saldo = max(v.precio_total - (v.abonado or 0), 0)
+            if v.estado == 'mora':
+                cartera_mora += saldo
+            else:
+                cartera_pendiente += saldo
+        ventas_parciales = Venta.objects.filter(estado='parcial').count()
+        ventas_mora = Venta.objects.filter(estado='mora').count()
+
         # Tasa de conversión
         conversion_rate = (ventas_pagadas.count() / total_ventas * 100) if total_ventas > 0 else 0
         
@@ -239,6 +255,12 @@ def estadisticas_financieras_view(request):
                 'total_ventas': total_ventas,
                 'ingresos_totales': float(ingresos_totales),
                 'ingresos_mes': float(ingresos_mes),
+                'ingresos_abonos_total': float(ingresos_abonos_total),
+                'ingresos_abonos_mes': float(ingresos_abonos_mes),
+                'cartera_pendiente': float(cartera_pendiente),
+                'cartera_mora': float(cartera_mora),
+                'ventas_parciales': ventas_parciales,
+                'ventas_mora': ventas_mora,
                 'ventas_pendientes': ventas_pendientes,
                 'conversion_rate': round(conversion_rate, 2),
                 'planes_populares': list(planes_populares)

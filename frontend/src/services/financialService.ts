@@ -29,7 +29,10 @@ export interface Venta {
   precio_total: number;
   metodo_pago: 'efectivo' | 'tarjeta_credito' | 'tarjeta_debito' | 'transferencia' | 'paypal' | 'otro';
   referencia_pago?: string;
-  estado: 'pendiente' | 'pagado' | 'cancelado' | 'reembolsado';
+  estado: 'pendiente' | 'parcial' | 'mora' | 'pagado' | 'cancelado' | 'reembolsado';
+  monto_abonado: number;
+  saldo_pendiente: number;
+  fecha_limite_pago?: string | null;
   notas?: string;
   vendido_por?: number;
   vendido_por_nombre?: string;
@@ -45,6 +48,12 @@ export interface EstadisticasFinancieras {
   total_ventas: number;
   ingresos_totales: number;
   ingresos_mes: number;
+  ingresos_abonos_total?: number;
+  ingresos_abonos_mes?: number;
+  cartera_pendiente?: number;
+  cartera_mora?: number;
+  ventas_parciales?: number;
+  ventas_mora?: number;
   ventas_pendientes: number;
   conversion_rate: number;
   planes_populares: Array<{
@@ -52,6 +61,36 @@ export interface EstadisticasFinancieras {
     count: number;
     ingresos: number;
   }>;
+}
+
+export interface Abono {
+  id: number;
+  venta: number;
+  monto: number;
+  metodo_pago: string;
+  referencia_pago?: string;
+  notas?: string;
+  registrado_por?: number;
+  registrado_por_nombre?: string;
+  fecha: string;
+  created_at: string;
+}
+
+export interface AbonosResumen {
+  abonos: Abono[];
+  monto_abonado: number;
+  saldo_pendiente: number;
+  precio_total: number;
+  estado: string;
+  fecha_limite_pago?: string | null;
+}
+
+export interface AbonoPayload {
+  monto: number;
+  metodo_pago: string;
+  referencia_pago?: string;
+  notas?: string;
+  fecha_limite_pago?: string;
 }
 
 class FinancialService {
@@ -205,7 +244,7 @@ class FinancialService {
     }
   }
 
-  async createVenta(ventaData: Omit<Venta, 'id' | 'created_at' | 'updated_at' | 'estudiante_nombre' | 'plan_nombre' | 'especializacion_nombre' | 'vendido_por_nombre'>): Promise<Venta> {
+  async createVenta(ventaData: Omit<Venta, 'id' | 'created_at' | 'updated_at' | 'estudiante_nombre' | 'plan_nombre' | 'especializacion_nombre' | 'vendido_por_nombre' | 'monto_abonado' | 'saldo_pendiente'>): Promise<Venta> {
     try {
       const response = await fetch(`${API_BASE_URL}/ventas/create/`, {
         method: 'POST',
@@ -249,6 +288,47 @@ class FinancialService {
       console.error('Error updating venta:', error);
       throw error;
     }
+  }
+
+  // Abonos
+  async getAbonos(ventaId: number): Promise<AbonosResumen> {
+    const response = await fetch(`${API_BASE_URL}/ventas/${ventaId}/abonos/`, {
+      method: 'GET',
+      headers: this.getAuthHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`);
+    }
+    const data = await response.json();
+    if (!data.success) {
+      throw new Error(data.message || 'Error al obtener abonos');
+    }
+    return data.data;
+  }
+
+  async createAbono(ventaId: number, payload: AbonoPayload): Promise<{ abono: Abono; venta: Venta }> {
+    const response = await fetch(`${API_BASE_URL}/ventas/${ventaId}/abonos/`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || `Error ${response.status}: no se pudo registrar el abono`);
+    }
+    return data.data;
+  }
+
+  async deleteAbono(id: number): Promise<Venta> {
+    const response = await fetch(`${API_BASE_URL}/abonos/${id}/delete/`, {
+      method: 'DELETE',
+      headers: this.getAuthHeaders(),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Error al anular el abono');
+    }
+    return data.data;
   }
 
   // Estadísticas
