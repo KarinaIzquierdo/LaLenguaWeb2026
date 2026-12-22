@@ -29,7 +29,6 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
   const [resumen, setResumen] = useState<AbonosResumen | null>(null);
   const [monto, setMonto] = useState<string>(String(venta.saldo_pendiente));
   const [metodoPago, setMetodoPago] = useState('efectivo');
-  const [referencia, setReferencia] = useState('');
   const [notas, setNotas] = useState('');
   const [fechaLimite, setFechaLimite] = useState(fechaPorDefecto());
   const [cargando, setCargando] = useState(false);
@@ -81,14 +80,12 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       const { venta: ventaActualizada } = await financialService.createAbono(venta.id, {
         monto: montoNumero,
         metodo_pago: metodoPago,
-        referencia_pago: referencia,
         notas,
         ...(completaPago ? {} : { fecha_limite_pago: fechaLimite }),
       });
       onVentaActualizada(ventaActualizada);
       await cargarHistorial();
       setMonto(String(ventaActualizada.saldo_pendiente));
-      setReferencia('');
       setNotas('');
       if (ventaActualizada.estado === 'pagado') {
         onClose();
@@ -168,25 +165,14 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
                   </select>
                 </label>
                 <label>
-                  Referencia (opcional)
+                  📅 Fecha límite del próximo pago {!completaPago && '*'}
                   <input
-                    type="text"
-                    value={referencia}
-                    onChange={(e) => setReferencia(e.target.value)}
-                    placeholder="N° comprobante"
+                    type="date"
+                    value={fechaLimite}
+                    onChange={(e) => setFechaLimite(e.target.value)}
+                    required={!completaPago}
                   />
                 </label>
-                {!completaPago && (
-                  <label>
-                    📅 Fecha límite del próximo pago *
-                    <input
-                      type="date"
-                      value={fechaLimite}
-                      onChange={(e) => setFechaLimite(e.target.value)}
-                      required
-                    />
-                  </label>
-                )}
               </div>
               <label className="abono-notas">
                 Notas (opcional)
@@ -198,7 +184,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
                   : '✅ El plan queda/se mantiene ACTIVO desde el primer abono. En la fecha límite se notificará al estudiante y al admin; si vence sin pago, la venta pasa a mora.'}
               </p>
               <button type="submit" className="abono-btn-registrar" disabled={cargando}>
-                {cargando ? 'Registrando...' : '💵 Registrar abono'}
+                {cargando ? 'Registrando...' : 'Registrar abono'}
               </button>
             </form>
           )}
