@@ -155,7 +155,9 @@ def abonos_list_create_view(request, venta_id):
     with transaction.atomic():
         venta = Venta.objects.select_for_update().get(pk=venta_id)
         saldo = venta.saldo_pendiente
-        if venta.estado == 'pagado' or saldo <= 0:
+        # Se permite abonar siempre que haya saldo, incluso en ventas marcadas
+        # 'pagado' por asignaciones manuales de plan (pagos no registrados)
+        if saldo <= 0:
             return Response({'success': False, 'message': 'Esta venta ya está pagada en su totalidad'},
                             status=status.HTTP_400_BAD_REQUEST)
         if monto > saldo:
