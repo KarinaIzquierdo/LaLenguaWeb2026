@@ -343,7 +343,6 @@ const RegistroVentas: React.FC = () => {
                   <th>Método Pago</th>
                   <th>Estado</th>
                   <th>Fecha Venta</th>
-                  <th>Vendido Por</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -406,21 +405,13 @@ const RegistroVentas: React.FC = () => {
                       </div>
                     </td>
                     <td>
-                      {venta.vendido_por_nombre ? (
-                        <span className="vendedor">{venta.vendido_por_nombre}</span>
-                      ) : (
-                        <span className="no-vendedor">Sistema</span>
-                      )}
-                    </td>
-                    <td>
                       <button
-                        className="btn-generar-pdf"
-                        style={{ padding: '6px 10px', fontSize: '13px' }}
+                        className="btn-abono"
                         onClick={() => setVentaAbono(venta)}
                         disabled={venta.saldo_pendiente <= 0 || ['cancelado', 'reembolsado'].includes(venta.estado)}
                         title={venta.saldo_pendiente > 0 ? 'Registrar abono / ver historial' : 'Venta sin saldo pendiente'}
                       >
-                        💵 Abono
+                        Abono
                       </button>
                     </td>
                   </tr>

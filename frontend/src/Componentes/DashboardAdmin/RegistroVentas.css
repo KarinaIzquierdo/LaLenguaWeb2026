@@ -696,3 +696,36 @@
 .btn-generar-pdf:active {
   transform: translateY(0);
 }
+
+/* Botón Abono: teal del logo de carga, estilo moderno */
+.btn-abono {
+  background: linear-gradient(135deg, #53b1b4 0%, #23787b 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(35, 120, 123, 0.25);
+}
+
+.btn-abono:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(35, 120, 123, 0.35);
+  background: linear-gradient(135deg, #5fbfc2 0%, #1f6a6d 100%);
+}
+
+.btn-abono:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-abono:disabled {
+  background: #d1d5db;
+  color: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
