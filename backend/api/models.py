@@ -599,7 +599,7 @@ class Venta(models.Model):
 
     # Control de abonos y plazos de pago
     fecha_limite_pago = models.DateField(null=True, blank=True, help_text="Fecha límite del próximo pago/abono pactada con el estudiante")
-    recordatorio_limite_enviado = models.DateField(null=True, blank=True, help_text="Fecha límite para la que ya se enviaron las notificaciones de vencimiento")
+    avisos_pago_enviados = models.JSONField(default=list, blank=True, help_text="Avisos ya enviados para la fecha límite actual (semana, dia). Se reinicia con cada abono")
     
     # Fechas
     fecha_venta = models.DateTimeField(auto_now_add=True)

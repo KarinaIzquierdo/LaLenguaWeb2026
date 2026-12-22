@@ -88,7 +88,7 @@ def sincronizar_venta_tras_abonos(venta):
         if total_abonado >= venta.precio_total:
             venta.estado = 'pagado'
             venta.fecha_limite_pago = None
-            venta.recordatorio_limite_enviado = None
+            venta.avisos_pago_enviados = []
             if not venta.fecha_pago:
                 venta.fecha_pago = timezone.now()
         else:
@@ -184,7 +184,7 @@ def abonos_list_create_view(request, venta_id):
 
         if queda_con_saldo:
             venta.fecha_limite_pago = fecha_limite
-            venta.recordatorio_limite_enviado = None
+            venta.avisos_pago_enviados = []
         sincronizar_venta_tras_abonos(venta)
 
     if venta.estado == 'pagado':
