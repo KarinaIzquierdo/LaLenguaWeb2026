@@ -567,13 +567,14 @@ class VentaSerializer(serializers.ModelSerializer):
     vendido_por_nombre = serializers.CharField(source='vendido_por.get_full_name', read_only=True)
     monto_abonado = serializers.ReadOnlyField()
     saldo_pendiente = serializers.ReadOnlyField()
+    suscripcion_estado = serializers.CharField(source='suscripcion.estado', read_only=True, default=None)
     
     class Meta:
         model = Venta
         fields = ['id', 'estudiante', 'estudiante_nombre', 'plan', 'plan_nombre', 
                  'especializacion', 'especializacion_nombre', 'precio_plan', 'precio_especializacion',
                  'descuento', 'precio_total', 'metodo_pago', 'referencia_pago', 'estado',
-                 'monto_abonado', 'saldo_pendiente', 'fecha_limite_pago',
+                 'monto_abonado', 'saldo_pendiente', 'fecha_limite_pago', 'suscripcion_estado',
                  'notas', 'vendido_por', 'vendido_por_nombre', 'fecha_venta', 'fecha_pago',
                  'fecha_inicio_plan', 'fecha_fin_plan', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']

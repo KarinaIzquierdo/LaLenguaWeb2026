@@ -139,21 +139,22 @@ const RegistroVentas: React.FC = () => {
     doc.save(`registro-ventas-${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
-  const getEstadoBadge = (estado: string) => {
-    const badges = {
-      'pendiente': { class: 'warning', text: 'Pendiente' },
-      'parcial': { class: 'info', text: 'Parcial' },
-      'mora': { class: 'danger', text: 'En mora' },
-      'pagado': { class: 'success', text: 'Pagado' },
-      'cancelado': { class: 'danger', text: 'Cancelado' },
-      'reembolsado': { class: 'info', text: 'Reembolsado' }
-    };
-    const badge = badges[estado as keyof typeof badges] || badges.pendiente;
-    return (
-      <span className={`badge ${badge.class}`}>
-        {badge.text}
-      </span>
-    );
+  const getEstadoBadge = (venta: Venta) => {
+    // Estado calculado con datos reales: acceso del plan y pagos registrados
+    const sub = venta.suscripcion_estado;
+    if (venta.estado === 'mora' || sub === 'suspendida') {
+      return <span className="badge danger">En mora</span>;
+    }
+    if (sub === 'vencida') {
+      return <span className="badge info">Vencida</span>;
+    }
+    if (venta.estado === 'cancelado' || venta.estado === 'reembolsado') {
+      return <span className="badge danger">{venta.estado === 'cancelado' ? 'Cancelado' : 'Reembolsado'}</span>;
+    }
+    if (sub === 'activa' || sub === 'por_vencer' || (venta.monto_abonado ?? 0) > 0) {
+      return <span className="badge success">Activo</span>;
+    }
+    return <span className="badge warning">Pendiente</span>;
   };
 
   const totalVentas = ventas.length;
@@ -391,7 +392,7 @@ const RegistroVentas: React.FC = () => {
                       </div>
                     </td>
                     <td>
-                      {getEstadoBadge(venta.estado)}
+                      {getEstadoBadge(venta)}
                       {venta.fecha_limite_pago && venta.saldo_pendiente > 0 && (
                         <div className="fecha-pago">Límite: {venta.fecha_limite_pago}</div>
                       )}

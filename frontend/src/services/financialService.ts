@@ -33,6 +33,7 @@ export interface Venta {
   monto_abonado: number;
   saldo_pendiente: number;
   fecha_limite_pago?: string | null;
+  suscripcion_estado?: string | null;
   notas?: string;
   vendido_por?: number;
   vendido_por_nombre?: string;
