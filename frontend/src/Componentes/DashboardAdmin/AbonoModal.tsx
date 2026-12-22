@@ -33,6 +33,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
   const [fechaLimite, setFechaLimite] = useState(fechaPorDefecto());
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exito, setExito] = useState<string | null>(null);
   const [anulandoId, setAnulandoId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -62,6 +63,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
   const registrarAbono = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setExito(null);
     if (montoNumero <= 0) {
       setError('El valor del abono debe ser mayor a cero');
       return;
@@ -87,11 +89,13 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       await cargarHistorial();
       setMonto(String(ventaActualizada.saldo_pendiente));
       setNotas('');
-      if (ventaActualizada.estado === 'pagado') {
-        onClose();
-      }
+      setExito(
+        ventaActualizada.estado === 'pagado'
+          ? `✅ Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. La venta quedó PAGADA en su totalidad.`
+          : `✅ Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. Nuevo saldo pendiente: ${formatearPrecio(ventaActualizada.saldo_pendiente)}.`
+      );
     } catch (e: any) {
-      setError(e.message || 'No se pudo registrar el abono');
+      setError(e.message || 'Ocurrió un error al registrar el abono');
     } finally {
       setCargando(false);
     }
@@ -141,6 +145,9 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
             )}
           </div>
 
+          {exito && <div className="abono-exito">{exito}</div>}
+          {error && <div className="abono-error">❌ Abono rechazado: {error}</div>}
+
           {saldoActual > 0 && (
             <form className="abono-form" onSubmit={registrarAbono}>
               <h4>Registrar abono</h4>
@@ -188,8 +195,6 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
               </button>
             </form>
           )}
-
-          {error && <div className="abono-error">⚠️ {error}</div>}
 
           <div className="abono-historial">
             <h4>Historial de abonos</h4>

@@ -157,6 +157,17 @@
   font-size: 14px;
 }
 
+.abono-exito {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .abono-historial {
   border-top: 1px solid #e5e7eb;
   margin-top: 16px;
