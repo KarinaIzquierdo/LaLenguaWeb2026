@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { financialService, type AbonosResumen, type Venta } from '../../services/financialService';
+import ModalConfirmacion from './ModalConfirmacion';
 import './AbonoModal.css';
 
 interface AbonoModalProps {
@@ -40,6 +41,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState<string | null>(null);
   const [anulandoId, setAnulandoId] = useState<number | null>(null);
+  const [confirmandoAnular, setConfirmandoAnular] = useState<number | null>(null);
 
   useEffect(() => {
     cargarHistorial();
@@ -106,8 +108,9 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
     }
   };
 
-  const anularAbono = async (id: number) => {
-    if (!window.confirm('¿Seguro que deseas anular este abono? El estado de la venta se recalculará.')) return;
+  const anularAbono = async () => {
+    if (confirmandoAnular === null) return;
+    const id = confirmandoAnular;
     setAnulandoId(id);
     setError(null);
     try {
@@ -115,6 +118,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       onVentaActualizada(ventaActualizada);
       await cargarHistorial();
       setMonto(formatearMiles(String(Math.round(ventaActualizada.saldo_pendiente))));
+      setConfirmandoAnular(null);
     } catch (e: any) {
       setError(e.message || 'No se pudo anular el abono');
     } finally {
@@ -221,7 +225,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
                     </div>
                     <button
                       className="abono-btn-anular"
-                      onClick={() => anularAbono(a.id)}
+                      onClick={() => setConfirmandoAnular(a.id)}
                       disabled={anulandoId === a.id}
                       title="Anular abono (solo administradores)"
                     >
@@ -234,6 +238,25 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
           </div>
         </div>
       </div>
+
+      {confirmandoAnular !== null && resumen && (() => {
+        const abono = resumen.abonos.find((x) => x.id === confirmandoAnular);
+        return (
+          <ModalConfirmacion
+            titulo="Anular abono"
+            mensaje="¿Seguro que deseas anular este abono? El estado de la venta y el saldo se recalcularán automáticamente."
+            detalle={
+              abono
+                ? `${formatearPrecio(Number(abono.monto))} · ${new Date(abono.fecha).toLocaleDateString('es-CO')} · ${abono.metodo_pago}`
+                : undefined
+            }
+            textoConfirmar="Sí, anular abono"
+            cargando={anulandoId !== null}
+            onConfirm={anularAbono}
+            onClose={() => { if (anulandoId === null) setConfirmandoAnular(null); }}
+          />
+        );
+      })()}
     </div>
   );
 };
