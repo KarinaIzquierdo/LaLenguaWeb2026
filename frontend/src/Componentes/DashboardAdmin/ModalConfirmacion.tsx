@@ -30,6 +30,9 @@ export default function ModalConfirmacion({
       }}
     >
       <div className="modal-confirmar" onClick={(e) => e.stopPropagation()}>
+        <div className="confirmar-logo-marco">
+          <img src="/logo-carga.jpeg" alt="La Lengua" className="confirmar-logo" />
+        </div>
         <div className="modal-header-confirmar">
           <h2>{titulo}</h2>
           <button className="btn-close-confirmar" onClick={onClose} aria-label="Cerrar">✕</button>
