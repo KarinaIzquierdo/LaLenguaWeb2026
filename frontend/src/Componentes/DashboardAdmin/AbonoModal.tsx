@@ -19,6 +19,11 @@ const METODOS_PAGO = [
 const formatearPrecio = (valor: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(valor || 0);
 
+// Formato colombiano: puntos como separadores de miles, sin decimales
+const soloDigitos = (texto: string) => texto.replace(/[^\d]/g, '');
+const formatearMiles = (digitos: string) => digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const parsearMonto = (texto: string) => Number(soloDigitos(texto)) || 0;
+
 const fechaPorDefecto = () => {
   const d = new Date();
   d.setDate(d.getDate() + 30);
@@ -27,7 +32,7 @@ const fechaPorDefecto = () => {
 
 const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualizada }) => {
   const [resumen, setResumen] = useState<AbonosResumen | null>(null);
-  const [monto, setMonto] = useState<string>(String(venta.saldo_pendiente));
+  const [monto, setMonto] = useState<string>(formatearMiles(String(Math.round(venta.saldo_pendiente))));
   const [metodoPago, setMetodoPago] = useState('efectivo');
   const [notas, setNotas] = useState('');
   const [fechaLimite, setFechaLimite] = useState(fechaPorDefecto());
@@ -53,7 +58,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
   const saldoActual = resumen ? resumen.saldo_pendiente : venta.saldo_pendiente;
   const abonadoActual = resumen ? resumen.monto_abonado : venta.monto_abonado;
   const totalActual = resumen ? resumen.precio_total : venta.precio_total;
-  const montoNumero = Number(monto) || 0;
+  const montoNumero = parsearMonto(monto);
   const completaPago = montoNumero >= saldoActual && saldoActual > 0;
   const progreso = useMemo(
     () => (totalActual > 0 ? Math.min(100, Math.round((abonadoActual / totalActual) * 100)) : 0),
@@ -87,7 +92,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       });
       onVentaActualizada(ventaActualizada);
       await cargarHistorial();
-      setMonto(String(ventaActualizada.saldo_pendiente));
+      setMonto(formatearMiles(String(Math.round(ventaActualizada.saldo_pendiente))));
       setNotas('');
       setExito(
         ventaActualizada.estado === 'pagado'
@@ -109,7 +114,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       const ventaActualizada = await financialService.deleteAbono(id);
       onVentaActualizada(ventaActualizada);
       await cargarHistorial();
-      setMonto(String(ventaActualizada.saldo_pendiente));
+      setMonto(formatearMiles(String(Math.round(ventaActualizada.saldo_pendiente))));
     } catch (e: any) {
       setError(e.message || 'No se pudo anular el abono');
     } finally {
@@ -155,11 +160,11 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
                 <label>
                   Valor del abono *
                   <input
-                    type="number"
-                    min="1"
-                    step="any"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ej: 50.000"
                     value={monto}
-                    onChange={(e) => setMonto(e.target.value)}
+                    onChange={(e) => setMonto(formatearMiles(soloDigitos(e.target.value)))}
                     required
                   />
                 </label>
