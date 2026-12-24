@@ -42,7 +42,7 @@ export default function ModalConfirmacion({
           <p className="mensaje-confirmar">{mensaje}</p>
           {detalle && <div className="detalle-confirmar">{detalle}</div>}
           <div className="warning-box-confirmar">
-            <strong>⚠️ Ten en cuenta:</strong> esta acción no se puede deshacer.
+            <strong>Ten en cuenta:</strong> esta acción no se puede deshacer.
           </div>
         </div>
 

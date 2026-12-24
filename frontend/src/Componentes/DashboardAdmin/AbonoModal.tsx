@@ -98,8 +98,8 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
       setNotas('');
       setExito(
         ventaActualizada.estado === 'pagado'
-          ? `✅ Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. La venta quedó PAGADA en su totalidad.`
-          : `✅ Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. Nuevo saldo pendiente: ${formatearPrecio(ventaActualizada.saldo_pendiente)}.`
+          ? `Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. La venta quedó PAGADA en su totalidad.`
+          : `Abono realizado: ${formatearPrecio(montoNumero)} registrado correctamente. Nuevo saldo pendiente: ${formatearPrecio(ventaActualizada.saldo_pendiente)}.`
       );
     } catch (e: any) {
       setError(e.message || 'Ocurrió un error al registrar el abono');
@@ -149,13 +149,13 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
             <p className="abono-progreso-texto">{progreso}% pagado</p>
             {venta.fecha_limite_pago && (
               <p className="abono-fecha-limite">
-                📅 Fecha límite del próximo pago: <strong>{venta.fecha_limite_pago}</strong>
+                Fecha límite del próximo pago: <strong>{venta.fecha_limite_pago}</strong>
               </p>
             )}
           </div>
 
           {exito && <div className="abono-exito">{exito}</div>}
-          {error && <div className="abono-error">❌ Abono rechazado: {error}</div>}
+          {error && <div className="abono-error">Abono rechazado: {error}</div>}
 
           {saldoActual > 0 && (
             <form className="abono-form" onSubmit={registrarAbono}>
@@ -181,7 +181,7 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
                   </select>
                 </label>
                 <label>
-                  📅 Fecha límite del próximo pago {!completaPago && '*'}
+                  Fecha límite del próximo pago {!completaPago && '*'}
                   <input
                     type="date"
                     value={fechaLimite}
@@ -196,8 +196,8 @@ const AbonoModal: React.FC<AbonoModalProps> = ({ venta, onClose, onVentaActualiz
               </label>
               <p className="abono-ayuda">
                 {completaPago
-                  ? '✅ Con este abono la venta queda PAGADA en su totalidad.'
-                  : '✅ El plan queda/se mantiene ACTIVO desde el primer abono. En la fecha límite se notificará al estudiante y al admin; si vence sin pago, la venta pasa a mora.'}
+                  ? 'Con este abono la venta queda PAGADA en su totalidad.'
+                  : 'El plan queda/se mantiene ACTIVO desde el primer abono. En la fecha límite se notificará al estudiante y al admin; si vence sin pago, la venta pasa a mora.'}
               </p>
               <button type="submit" className="abono-btn-registrar" disabled={cargando}>
                 {cargando ? 'Registrando...' : 'Registrar abono'}
