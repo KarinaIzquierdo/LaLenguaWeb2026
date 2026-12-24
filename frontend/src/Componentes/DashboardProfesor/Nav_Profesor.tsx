@@ -61,6 +61,7 @@ export default function NavProfesor({ profesorData, activeView, setActiveView, o
     { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
     { id: 'clases', label: 'Mis Clases', icon: '📚' },
     { id: 'programar-clase', label: 'Programar Clase', icon: '➕' },
+    { id: 'materiales', label: 'Materiales', icon: '📎' },
     { id: 'drive-evaluaciones', label: 'Evaluaciones (Drive)', icon: '📁' },
     { id: 'calificar-evaluaciones', label: 'Calificar Evaluaciones', icon: '✅' },
     { id: 'reportes', label: 'Reportes de Progreso', icon: '📋' },

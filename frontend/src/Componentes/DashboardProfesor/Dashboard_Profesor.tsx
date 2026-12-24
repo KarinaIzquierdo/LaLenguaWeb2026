@@ -3,6 +3,7 @@ import './Dashboard_Profesor.css';
 import Nav_Profesor from './Nav_Profesor';
 import MisClases from './MisClases';
 import ProgramarClase from './ProgramarClase';
+import MaterialesProfesor from './MaterialesProfesor';
 import DriveEvaluaciones from './DriveEvaluaciones';
 import { userService } from '../../services/userService';
 import { authService } from '../../services/authService';
@@ -196,6 +197,7 @@ export default function DashboardProfesor({ onLogout }: DashboardProfesorProps =
         <div className="main-content">
           {activeView === 'clases' && <MisClases profesorId={1} />}            
           {activeView === 'programar-clase' && <ProgramarClase />}
+          {activeView === 'materiales' && <MaterialesProfesor />}
           {activeView === 'drive-evaluaciones' && <DriveEvaluaciones />}
           {activeView === 'gestion-clb' && <GestionCLB profesorId={1} />}
           {activeView === 'mis-clubs' && <MisClubs />}

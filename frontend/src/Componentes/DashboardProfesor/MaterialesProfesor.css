@@ -1,0 +1,457 @@
+.matp {
+  padding: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.matp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.matp-header h2 {
+  margin: 0;
+  color: #23787b;
+  font-size: 1.5rem;
+}
+
+.matp-sub {
+  margin: 0.35rem 0 0 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.matp-btn-subir {
+  background: linear-gradient(135deg, #53b1b4 0%, #23787b 100%);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(83, 177, 180, 0.35);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.matp-btn-subir:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(83, 177, 180, 0.5);
+}
+
+.matp-exito {
+  background: #e8f7ee;
+  border-left: 4px solid #2e9e5b;
+  color: #1e6e3e;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+.matp-error {
+  background: #fdecea;
+  border-left: 4px solid #d64545;
+  color: #a02c2c;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+/* Formulario de subida */
+.matp-form {
+  background: rgba(83, 177, 180, 0.05);
+  border: 1px solid rgba(83, 177, 180, 0.2);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem 1.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.matp-form h3 {
+  margin: 0 0 1rem 0;
+  color: #23787b;
+  font-size: 1.1rem;
+}
+
+.matp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+  margin-bottom: 0.875rem;
+}
+
+.matp-col-2 {
+  grid-column: span 2;
+}
+
+.matp-form label,
+.matp-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.matp-form input,
+.matp-form select,
+.matp-form textarea,
+.matp-modal input,
+.matp-modal select,
+.matp-modal textarea {
+  padding: 0.65rem 0.8rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: all 0.25s ease;
+  background: white;
+}
+
+.matp-form input:focus,
+.matp-form select:focus,
+.matp-form textarea:focus,
+.matp-modal input:focus,
+.matp-modal select:focus,
+.matp-modal textarea:focus {
+  outline: none;
+  border-color: #53b1b4;
+  box-shadow: 0 0 0 3px rgba(83, 177, 180, 0.12);
+}
+
+.matp-full {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.875rem;
+}
+
+.matp-modo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.875rem;
+  flex-wrap: wrap;
+}
+
+.matp-modo span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.matp-modo button {
+  border: 2px solid rgba(83, 177, 180, 0.35);
+  background: white;
+  color: #23787b;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.matp-modo button.activo {
+  background: linear-gradient(135deg, #53b1b4 0%, #23787b 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.matp-archivo-nombre {
+  font-weight: 500;
+  color: #23787b;
+  font-size: 0.85rem;
+}
+
+.matp-form-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.matp-btn-cancelar,
+.matp-btn-publicar {
+  border: none;
+  border-radius: 999px;
+  padding: 0.65rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.matp-btn-cancelar {
+  background: rgba(35, 120, 123, 0.08);
+  color: #23787b;
+}
+
+.matp-btn-cancelar:hover {
+  background: rgba(35, 120, 123, 0.16);
+}
+
+.matp-btn-publicar {
+  background: linear-gradient(135deg, #53b1b4 0%, #23787b 100%);
+  color: white;
+  box-shadow: 0 4px 14px rgba(83, 177, 180, 0.35);
+}
+
+.matp-btn-publicar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(83, 177, 180, 0.5);
+}
+
+.matp-btn-publicar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Filtros */
+.matp-filtros {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.matp-filtros select {
+  padding: 0.55rem 0.8rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  background: white;
+  cursor: pointer;
+}
+
+.matp-filtros select:focus {
+  outline: none;
+  border-color: #53b1b4;
+}
+
+.matp-conteo {
+  margin-left: auto;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.matp-vacio {
+  color: #888;
+  text-align: center;
+  padding: 2.5rem 1rem;
+  background: rgba(83, 177, 180, 0.04);
+  border-radius: 14px;
+}
+
+/* Lista de materiales */
+.matp-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.matp-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  border: 1px solid rgba(83, 177, 180, 0.2);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(35, 120, 123, 0.06);
+  transition: all 0.25s ease;
+  flex-wrap: wrap;
+}
+
+.matp-card:hover {
+  box-shadow: 0 6px 18px rgba(35, 120, 123, 0.12);
+}
+
+.matp-card.inactivo {
+  opacity: 0.6;
+  background: #fafafa;
+}
+
+.matp-card-info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.matp-card-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.matp-card-titulo h4 {
+  margin: 0;
+  color: #333;
+  font-size: 1rem;
+}
+
+.matp-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.matp-badge.cartilla {
+  background: rgba(83, 177, 180, 0.15);
+  color: #23787b;
+}
+
+.matp-badge.grabacion {
+  background: rgba(102, 126, 234, 0.13);
+  color: #4a5bb5;
+}
+
+.matp-badge.nivel {
+  background: rgba(35, 120, 123, 0.1);
+  color: #23787b;
+  border: 1px solid rgba(83, 177, 180, 0.3);
+}
+
+.matp-badge.retirado {
+  background: #fdecea;
+  color: #a02c2c;
+}
+
+.matp-card-desc {
+  margin: 0.4rem 0 0 0;
+  color: #666;
+  font-size: 0.88rem;
+}
+
+.matp-card-meta {
+  margin: 0.4rem 0 0 0;
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.matp-card-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.matp-btn-ver,
+.matp-btn-editar,
+.matp-btn-retirar,
+.matp-btn-eliminar {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.matp-btn-ver {
+  background: linear-gradient(135deg, #53b1b4 0%, #23787b 100%);
+  color: white;
+}
+
+.matp-btn-ver:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(83, 177, 180, 0.4);
+}
+
+.matp-btn-editar {
+  background: rgba(35, 120, 123, 0.08);
+  color: #23787b;
+}
+
+.matp-btn-editar:hover {
+  background: rgba(35, 120, 123, 0.16);
+}
+
+.matp-btn-retirar {
+  background: rgba(255, 193, 7, 0.15);
+  color: #8a6d00;
+}
+
+.matp-btn-retirar:hover {
+  background: rgba(255, 193, 7, 0.28);
+}
+
+.matp-btn-eliminar {
+  background: #fdecea;
+  color: #a02c2c;
+}
+
+.matp-btn-eliminar:hover {
+  background: #f9d3d0;
+}
+
+/* Modal de edición */
+.matp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 120, 123, 0.18);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+  z-index: 10500;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.matp-modal {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(83, 177, 180, 0.25);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 520px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 60px rgba(35, 120, 123, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.matp-modal h3 {
+  margin: 0;
+  color: #23787b;
+}
+
+@media (max-width: 768px) {
+  .matp-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .matp-col-2 {
+    grid-column: span 1;
+  }
+
+  .matp-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .matp-card-acciones {
+    justify-content: flex-start;
+  }
+}

@@ -160,7 +160,7 @@ class ClaseSerializer(serializers.ModelSerializer):
         model = Clase
         fields = ['id', 'nombre', 'profesor', 'fecha', 'hora', 'duracion', 'hora_inicio_real', 'hora_fin_real', 'duracion_real',
                   'codigo_asistencia', 'codigo_expiracion',
-                  'tema', 'descripcion', 'tipo_clase', 'modalidad', 'meet_link', 'estado', 'estudiantes', 'estudiantesSeleccionados', 
+                  'tema', 'nivel', 'descripcion', 'tipo_clase', 'modalidad', 'meet_link', 'estado', 'estudiantes', 'estudiantesSeleccionados',
                   'created_at', 'updated_at']
         read_only_fields = ['id', 'codigo_asistencia', 'codigo_expiracion']
     

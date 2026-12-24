@@ -16,6 +16,7 @@ interface FormularioClase {
   fecha: string;
   hora: string;
   tema: string;
+  nivel: string;
   descripcion: string;
   estudiantesSeleccionados: string[];
   tipoClase: 'individual' | 'grupal';
@@ -28,6 +29,7 @@ export default function ProgramarClase() {
     fecha: '',
     hora: '',
     tema: '',
+    nivel: '',
     descripcion: '',
     estudiantesSeleccionados: [],
     tipoClase: 'individual',
@@ -305,6 +307,7 @@ export default function ProgramarClase() {
         fecha: formulario.fecha,
         hora: formulario.hora,
         tema: formulario.tema,
+        nivel: formulario.nivel || null,
         descripcion: formulario.descripcion,
         tipo_clase: formulario.tipoClase,
         modalidad: formulario.modalidad,
@@ -324,6 +327,7 @@ export default function ProgramarClase() {
         fecha: '',
         hora: '',
         tema: '',
+        nivel: '',
         descripcion: '',
         estudiantesSeleccionados: [],
         tipoClase: 'individual',
@@ -408,6 +412,21 @@ export default function ProgramarClase() {
                 >
                   <option value="virtual">Virtual</option>
                   <option value="presencial">Presencial</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="nivel">Nivel de la clase</label>
+                <select
+                  id="nivel"
+                  name="nivel"
+                  value={formulario.nivel}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Sin nivel asignado</option>
+                  {nivelesSistema.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
                 </select>
               </div>
             </div>
