@@ -21,6 +21,7 @@ from .plan_views import (
     ventas_list_view, venta_create_view, venta_update_view, estadisticas_financieras_view
 )
 from .abono_views import abonos_list_create_view, abono_delete_view
+from .material_views import materiales_list_create_view, material_detail_view, niveles_list_view
 from .subscription_views import (
     asignar_plan_usuario_view, usuarios_sin_plan_view, planes_por_vencer_view,
     suscripciones_activas_view, enviar_recordatorio_pago_view, renovar_plan_view,
@@ -155,6 +156,9 @@ urlpatterns = [
     path('ventas/<int:pk>/update/', venta_update_view, name='venta_update'),
     path('ventas/<int:venta_id>/abonos/', abonos_list_create_view, name='abonos_list_create'),
     path('abonos/<int:pk>/delete/', abono_delete_view, name='abono_delete'),
+    path('materiales/', materiales_list_create_view, name='materiales_list_create'),
+    path('materiales/niveles/', niveles_list_view, name='materiales_niveles'),
+    path('materiales/<int:pk>/', material_detail_view, name='material_detail'),
     path('estadisticas/financieras/', estadisticas_financieras_view, name='estadisticas_financieras'),
     
     # Endpoints para gestión de suscripciones

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
-from .models import CustomUser, Clase, Evaluation, MediaItem, Club, ClubMaterial, Especializacion, Evaluacion, RespuestaEvaluacion, Notificacion, NotificacionEstudiante, NotificacionAdmin, Plan, Venta, Abono, MissionExternalLink, Suscripcion, DailyChallengeQuestion, ChatRoom, ChatMessage
+from .models import CustomUser, Clase, Evaluation, MediaItem, Club, ClubMaterial, Especializacion, Evaluacion, RespuestaEvaluacion, Notificacion, NotificacionEstudiante, NotificacionAdmin, Plan, Venta, Abono, Material, MissionExternalLink, Suscripcion, DailyChallengeQuestion, ChatRoom, ChatMessage
 
 class UserSerializer(serializers.ModelSerializer):
     especializacion_nombre = serializers.SerializerMethodField()
@@ -621,3 +621,25 @@ class DailyChallengeQuestionSerializer(serializers.ModelSerializer):
             'respuesta_correcta', 'explicacion', 'activo', 'created_at'
         ]
         read_only_fields = ['id', 'created_at']
+
+
+class MaterialSerializer(serializers.ModelSerializer):
+    subido_por_nombre = serializers.CharField(source='subido_por.get_full_name', read_only=True)
+    clase_nombre = serializers.CharField(source='clase.nombre', read_only=True)
+    clase_fecha = serializers.DateField(source='clase.fecha', read_only=True)
+    tipo_display = serializers.CharField(source='get_tipo_display', read_only=True)
+    archivo_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Material
+        fields = ['id', 'titulo', 'descripcion', 'tipo', 'tipo_display', 'nivel', 'clase',
+                 'clase_nombre', 'clase_fecha', 'recurso_tipo', 'archivo', 'archivo_url', 'url',
+                 'subido_por', 'subido_por_nombre', 'activo', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'subido_por', 'created_at', 'updated_at']
+
+    def get_archivo_url(self, obj):
+        if obj.archivo:
+            request = self.context.get('request')
+            url = obj.archivo.url
+            return request.build_absolute_uri(url) if request else url
+        return None

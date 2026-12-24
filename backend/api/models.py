@@ -2,6 +2,16 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
 
+# Niveles de inglés de la plataforma (el nivel lo porta el estudiante en english_level)
+NIVELES_INGLES = [
+    ('A1', 'A1'), ('A1+', 'A1+'),
+    ('A2', 'A2'), ('A2+', 'A2+'),
+    ('B1', 'B1'), ('B1+', 'B1+'),
+    ('B2', 'B2'), ('B2+', 'B2+'),
+    ('C1', 'C1'), ('C1+', 'C1+'),
+    ('C2', 'C2'),
+]
+
 
 class CustomUser(AbstractUser):
     """
@@ -187,6 +197,7 @@ class Clase(models.Model):
     codigo_asistencia = models.CharField(max_length=20, blank=True, null=True, unique=True, help_text="Código único generado al iniciar la clase para marcar asistencia")
     codigo_expiracion = models.DateTimeField(null=True, blank=True, help_text="Fecha/hora de expiración del código de asistencia")
     tema = models.CharField(max_length=200, blank=True)
+    nivel = models.CharField(max_length=10, choices=NIVELES_INGLES, blank=True, null=True, help_text="Nivel de inglés al que pertenece la clase (A1, A1+, ..., C2)")
     descripcion = models.TextField(blank=True)
     tipo_clase = models.CharField(max_length=20, choices=[('individual', 'Individual'), ('grupal', 'Grupal')], default='individual')
     modalidad = models.CharField(max_length=20, choices=[('virtual', 'Virtual'), ('presencial', 'Presencial')], default='virtual')
@@ -658,6 +669,48 @@ class Abono(models.Model):
 
     def __str__(self):
         return f"Abono ${self.monto} - Venta #{self.venta_id}"
+
+
+class Material(models.Model):
+    """
+    Material de apoyo de un nivel o de una clase específica.
+
+    - cartilla: documento PDF subido o enlace externo.
+    - grabacion: enlace externo (Drive/YouTube/Meet); no se suben videos al servidor.
+
+    Si tiene `clase` asociada, pertenece a esa clase; si no, es material
+    general del nivel. El estudiante solo ve los materiales activos de su nivel.
+    """
+    TIPO_CHOICES = [
+        ('cartilla', 'Cartilla'),
+        ('grabacion', 'Grabación de clase'),
+    ]
+    RECURSO_CHOICES = [
+        ('pdf', 'Archivo PDF'),
+        ('url', 'Enlace externo'),
+    ]
+
+    titulo = models.CharField(max_length=200)
+    descripcion = models.TextField(blank=True, null=True)
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES)
+    nivel = models.CharField(max_length=10, choices=NIVELES_INGLES)
+    clase = models.ForeignKey('Clase', on_delete=models.SET_NULL, null=True, blank=True, related_name='materiales', help_text="Clase específica; vacío = material general del nivel")
+    recurso_tipo = models.CharField(max_length=10, choices=RECURSO_CHOICES)
+    archivo = models.FileField(upload_to='materiales/', blank=True, null=True)
+    url = models.URLField(max_length=500, blank=True, null=True)
+    subido_por = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='materiales_subidos')
+    activo = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Material'
+        verbose_name_plural = 'Materiales'
+
+    def __str__(self):
+        ambito = f"clase {self.clase_id}" if self.clase_id else f"nivel {self.nivel}"
+        return f"{self.get_tipo_display()}: {self.titulo} ({ambito})"
 
 
 class Suscripcion(models.Model):
